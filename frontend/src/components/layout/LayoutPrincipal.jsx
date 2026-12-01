@@ -6,27 +6,82 @@ import { useState } from 'react';
  * Aplica control de acceso por rol (RF 06, RF 07, RF 08) y cierre de sesión manual (RF 09).
  */
 function LayoutPrincipal({ usuarioActivo, vistaActual, cambiarVista, cerrarSesion, children }) {
-  // Estados para abrir/cerrar el menú en móvil y el menú flotante del avatar
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
 
-  // Define los módulos visibles según el rol del usuario autenticado
-  const rol = usuarioActivo?.nombre_rol || 'Administrador';
+  // Por seguridad, si no existe el rol no se asigna administrador por defecto
+  const rol = usuarioActivo?.nombre_rol || '';
+  const rolNormalizado = rol.toLowerCase();
 
   const opcionesMenu = [
-    { id: 'inicio', texto: 'Inicio', icono: 'fa-solid fa-house', roles: ['Administrador', 'Cajero', 'Panadero'] },
-    { id: 'usuarios', texto: 'Usuarios', icono: 'fa-solid fa-users', roles: ['Administrador'] },
-    { id: 'inventario', texto: 'Inventario', icono: 'fa-solid fa-box', roles: ['Administrador', 'Panadero'] },
-    { id: 'recetas', texto: 'Recetas', icono: 'fa-solid fa-book', roles: ['Administrador'] },
-    { id: 'produccion', texto: 'Producción', icono: 'fa-solid fa-fire-burner', roles: ['Administrador', 'Panadero'] },
-    { id: 'ventas', texto: 'Ventas', icono: 'fa-solid fa-cash-register', roles: ['Administrador', 'Cajero'] },
-    { id: 'reportes', texto: 'Reportes', icono: 'fa-solid fa-chart-line', roles: ['Administrador'] },
-    { id: 'configuracion', texto: 'Configuración', icono: 'fa-solid fa-gear', roles: ['Administrador'] },
+    {
+      id: 'inicio',
+      texto: 'Inicio',
+      icono: 'fa-solid fa-house',
+      roles: ['administrador', 'cajero', 'panadero'],
+      vistas: ['inicio'],
+    },
+    {
+      id: 'usuarios',
+      texto: 'Usuarios',
+      icono: 'fa-solid fa-users',
+      roles: ['administrador'],
+      vistas: ['usuarios', 'nuevo-usuario', 'editar-usuario'],
+    },
+    {
+      id: 'inventario',
+      texto: 'Inventario',
+      icono: 'fa-solid fa-box',
+      roles: ['administrador', 'panadero'],
+      vistas: ['inventario'],
+    },
+    {
+      id: 'recetas',
+      texto: 'Recetas',
+      icono: 'fa-solid fa-book',
+      roles: ['administrador', 'panadero'],
+      vistas: [
+        'recetas',
+        'gestion-recetas',
+        'nueva-receta',
+        'editar-receta',
+        'consultar-receta',
+      ],
+    },
+    {
+      id: 'produccion',
+      texto: 'Producción',
+      icono: 'fa-solid fa-fire-burner',
+      roles: ['administrador', 'panadero'],
+      vistas: ['produccion'],
+    },
+    {
+      id: 'ventas',
+      texto: 'Ventas',
+      icono: 'fa-solid fa-cash-register',
+      roles: ['administrador', 'cajero'],
+      vistas: ['ventas'],
+    },
+    {
+      id: 'reportes',
+      texto: 'Reportes',
+      icono: 'fa-solid fa-chart-line',
+      roles: ['administrador', 'panadero'],
+      vistas: ['reportes'],
+    },
+    {
+      id: 'configuracion',
+      texto: 'Configuración',
+      icono: 'fa-solid fa-gear',
+      roles: ['administrador'],
+      vistas: ['configuracion'],
+    },
   ];
 
-  const menuFiltrado = opcionesMenu.filter((item) => item.roles.includes(rol));
+  const menuFiltrado = opcionesMenu.filter((item) => item.roles.includes(rolNormalizado));
 
-  // Obtiene la inicial del nombre del usuario para el botón circular del avatar
+  const esOpcionActiva = (item) => item.vistas.includes(vistaActual);
+
   const inicialUsuario = usuarioActivo?.nombre_completo
     ? usuarioActivo.nombre_completo.charAt(0).toUpperCase()
     : 'U';
@@ -60,7 +115,7 @@ function LayoutPrincipal({ usuarioActivo, vistaActual, cambiarVista, cerrarSesio
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
-                className={vistaActual === item.id ? 'activo' : ''}
+                className={esOpcionActiva(item) ? 'activo' : ''}
                 onClick={(evento) => manejarNavegacion(evento, item.id)}
               >
                 <i className={item.icono}></i> {item.texto}
