@@ -33,3 +33,7 @@ Aplicación web desarrollada con **React**, **PHP** y **MySQL** para la administ
 ## Repositorio en GitHub
 
 https://github.com/nathapadilla26-eng/pan-en-su-punto
+
+## Enlace video
+
+https://drive.google.com/file/d/1SifHiw311pKck_v4eq4NqdTnY3Nai77_/view?usp=sharing
